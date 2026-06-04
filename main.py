@@ -5,6 +5,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from typing import Optional
 
+from dotenv import load_dotenv
+load_dotenv()
+
 app = FastAPI(title="Farm Intel")
 
 API_BASE = "https://api.weather-ai.co"
