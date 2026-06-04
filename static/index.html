@@ -6,445 +6,538 @@
 <title>Farm Intel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-  :root {
-    --soil:    #2c1a0e;
-    --bark:    #4a2e1a;
-    --clay:    #8b5e3c;
-    --straw:   #d4a85a;
-    --leaf:    #4a7c59;
-    --shoot:   #7ab87a;
-    --sky:     #c8dde8;
-    --paper:   #f5f0e8;
-    --ink:     #1a1208;
-    --mist:    rgba(245,240,232,0.06);
-    --radius:  4px;
-  }
+:root{
+  --forest:  #1a3a2a;
+  --canopy:  #2d5a3d;
+  --leaf:    #4a8c5c;
+  --shoot:   #6db87a;
+  --mist:    #a8d5b5;
+  --cloud:   #e8f5ec;
+  --bark:    #5c3d1e;
+  --soil:    #3d2810;
+  --gold:    #d4a84b;
+  --paper:   #f0f7f2;
+  --ink:     #0f1f16;
+  --radius:  6px;
+}
 
-  body {
-    font-family: 'DM Mono', monospace;
-    background-color: var(--soil);
-    color: var(--paper);
-    min-height: 100vh;
-    background-image:
-      radial-gradient(ellipse at 20% 0%, rgba(74,124,89,0.15) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 100%, rgba(139,94,60,0.2) 0%, transparent 50%);
-  }
+body{
+  font-family:'DM Mono',monospace;
+  background-color:var(--forest);
+  color:var(--paper);
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
 
-  /* ── HEADER ── */
-  header {
-    border-bottom: 1px solid rgba(212,168,90,0.3);
-    padding: 1.5rem 2rem;
-    display: flex;
-    align-items: baseline;
-    gap: 1.5rem;
-    background: rgba(0,0,0,0.2);
-  }
+/* ── SVG SCENE BACKGROUND ── */
+.bg-scene{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
 
-  header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: var(--straw);
-    letter-spacing: -0.02em;
-  }
+/* ── OVERLAY ── */
+.bg-overlay{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(180deg,rgba(26,58,42,0.55) 0%,rgba(26,58,42,0.85) 60%,rgba(26,58,42,0.97) 100%);
+  z-index:1;
+  pointer-events:none;
+}
 
-  header span {
-    font-size: 0.7rem;
-    color: var(--clay);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
+/* ── CONTENT ── */
+.content{position:relative;z-index:2}
 
-  /* ── TABS ── */
-  .tabs {
-    display: flex;
-    border-bottom: 1px solid rgba(212,168,90,0.2);
-    padding: 0 2rem;
-    background: rgba(0,0,0,0.1);
-  }
+/* ── HEADER ── */
+header{
+  padding:1.5rem 2rem 1rem;
+  border-bottom:1px solid rgba(168,213,181,0.15);
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  background:rgba(15,31,22,0.4);
+  backdrop-filter:blur(8px);
+}
 
-  .tab {
-    padding: 0.9rem 1.5rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--clay);
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition: color 0.2s, border-color 0.2s;
-  }
+.logo-mark{
+  width:36px;height:36px;
+  background:var(--shoot);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+  flex-shrink:0;
+}
 
-  .tab:hover { color: var(--straw); }
-  .tab.active { color: var(--straw); border-bottom-color: var(--straw); }
+header h1{
+  font-family:'Syne',sans-serif;
+  font-size:1.5rem;
+  font-weight:800;
+  color:var(--cloud);
+  letter-spacing:-0.02em;
+}
 
-  /* ── MAIN LAYOUT ── */
-  main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2rem;
-  }
+header span{
+  font-size:0.62rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--mist);
+  opacity:0.7;
+  margin-left:auto;
+}
 
-  .panel { display: none; }
-  .panel.active { display: block; }
+/* ── TABS ── */
+.tabs{
+  display:flex;
+  padding:0 2rem;
+  background:rgba(15,31,22,0.3);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(168,213,181,0.1);
+  gap:0.25rem;
+}
 
-  /* ── CARDS ── */
-  .card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(212,168,90,0.15);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    margin-bottom: 1.25rem;
-  }
+.tab{
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:rgba(168,213,181,0.5);
+  background:none;border:none;
+  padding:0.9rem 1.25rem;
+  border-bottom:2px solid transparent;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.tab:hover{color:var(--mist)}
+.tab.active{color:var(--shoot);border-bottom-color:var(--shoot)}
 
-  .card-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--clay);
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(212,168,90,0.1);
-  }
+/* ── MAIN ── */
+main{max-width:1060px;margin:0 auto;padding:2rem}
 
-  /* ── FORM ELEMENTS ── */
-  .field-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
+.panel{display:none}
+.panel.active{display:block}
 
-  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+/* ── CARD ── */
+.card{
+  background:rgba(15,31,22,0.6);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(109,184,122,0.18);
+  border-radius:10px;
+  padding:1.5rem;
+  margin-bottom:1.25rem;
+}
 
-  label {
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--clay);
-  }
+.card-label{
+  font-size:0.62rem;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--shoot);
+  margin-bottom:1rem;
+  padding-bottom:0.6rem;
+  border-bottom:1px solid rgba(109,184,122,0.12);
+  display:flex;align-items:center;gap:0.5rem;
+}
 
-  input, select, textarea {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.85rem;
-    background: rgba(0,0,0,0.3);
-    border: 1px solid rgba(212,168,90,0.2);
-    border-radius: var(--radius);
-    color: var(--paper);
-    padding: 0.6rem 0.8rem;
-    outline: none;
-    transition: border-color 0.2s;
-    width: 100%;
-  }
+/* ── FORMS ── */
+.field-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:0.85rem;
+  margin-bottom:0.85rem;
+}
 
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--straw);
-  }
+.field{display:flex;flex-direction:column;gap:0.35rem}
 
-  select option { background: var(--bark); }
+label{
+  font-size:0.62rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:rgba(168,213,181,0.6);
+}
 
-  /* ── BUTTONS ── */
-  .btn {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 0.7rem 1.5rem;
-    border: none;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
+input,select,textarea{
+  font-family:'DM Mono',monospace;
+  font-size:0.82rem;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(109,184,122,0.2);
+  border-radius:var(--radius);
+  color:var(--paper);
+  padding:0.55rem 0.75rem;
+  outline:none;
+  transition:border-color 0.2s,background 0.2s;
+  width:100%;
+}
+input:focus,select:focus{border-color:var(--shoot);background:rgba(0,0,0,0.5)}
+select option{background:#1a3a2a}
 
-  .btn-primary {
-    background: var(--straw);
-    color: var(--soil);
-    font-weight: 500;
-  }
+/* ── BUTTONS ── */
+.btn{
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:0.65rem 1.4rem;
+  border:none;border-radius:var(--radius);
+  cursor:pointer;
+  transition:all 0.18s;
+}
 
-  .btn-primary:hover { background: #e0b96a; transform: translateY(-1px); }
-  .btn-primary:active { transform: translateY(0); }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-primary{
+  background:var(--shoot);
+  color:var(--forest);
+  font-weight:500;
+}
+.btn-primary:hover{background:#7ecf8a;transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:0.45;cursor:not-allowed;transform:none}
 
-  .btn-ghost {
-    background: transparent;
-    border: 1px solid rgba(212,168,90,0.3);
-    color: var(--straw);
-  }
-  .btn-ghost:hover { border-color: var(--straw); background: rgba(212,168,90,0.07); }
+.btn-ghost{
+  background:transparent;
+  border:1px solid rgba(109,184,122,0.3);
+  color:var(--mist);
+}
+.btn-ghost:hover{border-color:var(--shoot);color:var(--shoot)}
 
-  /* ── LOCATION ROW ── */
-  .location-row {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-  }
+/* ── LOCATION ROW ── */
+.location-row{
+  display:flex;gap:0.75rem;
+  align-items:flex-end;flex-wrap:wrap;
+  margin-bottom:1rem;
+}
+.location-row .field{flex:1;min-width:120px}
 
-  .location-row .field { flex: 1; min-width: 120px; }
+/* ── WEATHER RESULTS ── */
+.weather-top{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.25rem;
+  margin-top:1.25rem;
+}
+@media(max-width:680px){.weather-top{grid-template-columns:1fr}}
 
-  /* ── WEATHER RESULTS ── */
-  .weather-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1rem;
-    margin-top: 1.25rem;
-  }
+.current-card{
+  background:linear-gradient(145deg,rgba(45,90,61,0.5),rgba(15,31,22,0.7));
+  border:1px solid rgba(109,184,122,0.25);
+  border-radius:10px;
+  padding:1.5rem;
+}
 
-  .weather-current {
-    background: linear-gradient(135deg, rgba(74,124,89,0.2), rgba(44,26,14,0.4));
-    border: 1px solid rgba(122,184,122,0.25);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-  }
+.temp-big{
+  font-family:'Syne',sans-serif;
+  font-size:4.5rem;
+  font-weight:800;
+  color:var(--cloud);
+  line-height:1;
+  letter-spacing:-0.03em;
+}
 
-  .temp-big {
-    font-family: 'Playfair Display', serif;
-    font-size: 4rem;
-    font-weight: 900;
-    color: var(--straw);
-    line-height: 1;
-  }
+.weather-desc{
+  font-size:0.78rem;
+  color:var(--shoot);
+  margin-top:0.5rem;
+  text-transform:capitalize;
+  letter-spacing:0.05em;
+}
 
-  .weather-desc {
-    font-size: 0.8rem;
-    color: var(--shoot);
-    margin-top: 0.4rem;
-    text-transform: capitalize;
-  }
+.weather-meta{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:0.75rem;margin-top:1.25rem;
+}
 
-  .weather-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
-  }
+.meta-item{display:flex;flex-direction:column;gap:0.2rem}
+.meta-val{font-size:0.95rem;color:var(--cloud)}
+.meta-lbl{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(168,213,181,0.5)}
 
-  .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
-  .meta-val { font-size: 1rem; color: var(--paper); }
-  .meta-lbl { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--clay); }
+/* ── AI SUMMARY ── */
+.ai-box{
+  background:rgba(0,0,0,0.3);
+  border-left:3px solid var(--shoot);
+  padding:1rem 1.25rem;
+  border-radius:0 var(--radius) var(--radius) 0;
+  font-size:0.8rem;
+  line-height:1.75;
+  color:rgba(240,247,242,0.82);
+  font-style:italic;
+  margin-top:0.75rem;
+}
 
-  /* ── AI SUMMARY ── */
-  .ai-summary {
-    background: rgba(0,0,0,0.25);
-    border-left: 3px solid var(--straw);
-    padding: 1rem 1.25rem;
-    border-radius: 0 var(--radius) var(--radius) 0;
-    font-size: 0.82rem;
-    line-height: 1.7;
-    color: rgba(245,240,232,0.85);
-    margin-top: 1rem;
-    font-style: italic;
-  }
+.gemini-badge{
+  display:inline-block;
+  background:rgba(109,184,122,0.15);
+  border:1px solid rgba(109,184,122,0.25);
+  color:var(--shoot);
+  font-size:0.58rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  padding:0.15rem 0.5rem;
+  border-radius:3px;
+  margin-left:0.5rem;
+  vertical-align:middle;
+}
 
-  /* ── FORECAST STRIP ── */
-  .forecast-strip {
-    display: flex;
-    gap: 0.6rem;
-    overflow-x: auto;
-    padding-bottom: 0.5rem;
-    margin-top: 1.25rem;
-    scrollbar-width: thin;
-    scrollbar-color: var(--clay) transparent;
-  }
+/* ── FORECAST STRIP ── */
+.forecast-strip{
+  display:flex;gap:0.5rem;
+  overflow-x:auto;padding-bottom:0.5rem;
+  margin-top:1.25rem;
+  scrollbar-width:thin;
+  scrollbar-color:var(--canopy) transparent;
+}
 
-  .forecast-day {
-    flex: 0 0 auto;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(212,168,90,0.12);
-    border-radius: var(--radius);
-    padding: 0.75rem 1rem;
-    text-align: center;
-    min-width: 80px;
-    transition: border-color 0.2s;
-  }
-  .forecast-day:hover { border-color: rgba(212,168,90,0.35); }
+.forecast-day{
+  flex:0 0 auto;
+  background:rgba(0,0,0,0.25);
+  border:1px solid rgba(109,184,122,0.12);
+  border-radius:var(--radius);
+  padding:0.7rem 0.9rem;
+  text-align:center;min-width:76px;
+  transition:border-color 0.2s,background 0.2s;
+}
+.forecast-day:hover{border-color:rgba(109,184,122,0.3);background:rgba(0,0,0,0.4)}
 
-  .fc-day-name { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--clay); }
-  .fc-icon { font-size: 1.4rem; margin: 0.3rem 0; }
-  .fc-hi { font-size: 0.9rem; color: var(--straw); }
-  .fc-lo { font-size: 0.72rem; color: var(--clay); margin-top: 0.1rem; }
+.fc-day{font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(168,213,181,0.55)}
+.fc-icon{font-size:1.3rem;margin:0.3rem 0}
+.fc-hi{font-size:0.88rem;color:var(--cloud)}
+.fc-lo{font-size:0.68rem;color:rgba(168,213,181,0.5);margin-top:0.1rem}
 
-  /* ── UPLOAD ZONE ── */
-  .upload-zone {
-    border: 2px dashed rgba(212,168,90,0.25);
-    border-radius: var(--radius);
-    padding: 2.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-  }
+/* ── UPLOAD ZONE ── */
+.upload-zone{
+  border:2px dashed rgba(109,184,122,0.22);
+  border-radius:var(--radius);
+  padding:2.5rem 2rem;
+  text-align:center;cursor:pointer;
+  transition:all 0.2s;position:relative;
+}
+.upload-zone:hover,.upload-zone.drag-over{
+  border-color:var(--shoot);
+  background:rgba(109,184,122,0.05);
+}
+.upload-zone input[type="file"]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+}
+.upload-icon{font-size:2rem;margin-bottom:0.75rem;opacity:0.5}
+.upload-text{font-size:0.78rem;color:rgba(168,213,181,0.6)}
+.upload-hint{font-size:0.62rem;color:rgba(168,213,181,0.35);margin-top:0.3rem}
+#preview-img{max-width:100%;max-height:240px;border-radius:var(--radius);display:none;margin:0 auto}
 
-  .upload-zone:hover, .upload-zone.drag-over {
-    border-color: var(--straw);
-    background: rgba(212,168,90,0.05);
-  }
+/* ── TREE RESULTS ── */
+.tree-top{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1.25rem;margin-top:1.25rem;
+}
+@media(max-width:680px){.tree-top{grid-template-columns:1fr}}
 
-  .upload-zone input[type="file"] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-  }
+.stat-block{
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(109,184,122,0.14);
+  border-radius:10px;
+  padding:1.25rem;
+}
 
-  .upload-icon { font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.6; }
-  .upload-text { font-size: 0.8rem; color: var(--clay); }
-  .upload-hint { font-size: 0.65rem; color: rgba(139,94,60,0.7); margin-top: 0.35rem; }
+.stat-number{
+  font-family:'Syne',sans-serif;
+  font-size:3rem;font-weight:800;
+  color:var(--shoot);line-height:1;
+}
 
-  .preview-img {
-    max-width: 100%;
-    max-height: 250px;
-    border-radius: var(--radius);
-    display: none;
-    margin: 0 auto;
-  }
+.stat-label{
+  font-size:0.6rem;letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:rgba(168,213,181,0.5);
+  margin-top:0.35rem;
+}
 
-  /* ── TREE RESULTS ── */
-  .tree-results-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-    margin-top: 1.25rem;
-  }
+.stat-sub{
+  font-size:0.72rem;color:rgba(168,213,181,0.6);
+  margin-top:0.75rem;line-height:1.8;
+}
 
-  @media (max-width: 700px) { .tree-results-grid { grid-template-columns: 1fr; } }
+/* ── HEALTH BARS ── */
+.health-row{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.6rem}
+.health-lbl{font-size:0.65rem;width:100px;flex-shrink:0;color:rgba(240,247,242,0.7)}
+.health-bg{flex:1;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+.health-fill{height:100%;border-radius:3px;transition:width 0.7s ease}
+.health-count{font-size:0.68rem;width:24px;text-align:right;color:rgba(168,213,181,0.5)}
+.bar-h{background:var(--shoot)}
+.bar-c{background:var(--gold)}
+.bar-r{background:#c4604a}
 
-  .stat-block {
-    background: rgba(0,0,0,0.2);
-    border: 1px solid rgba(212,168,90,0.12);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-  }
+/* ── OBS LIST ── */
+.obs-list{list-style:none;margin-top:0.75rem}
+.obs-list li{
+  font-size:0.78rem;line-height:1.65;
+  color:rgba(240,247,242,0.78);
+  padding:0.45rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  display:flex;gap:0.6rem;
+}
+.obs-list li::before{content:'›';color:var(--shoot);flex-shrink:0}
 
-  .stat-number {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.8rem;
-    font-weight: 900;
-    color: var(--straw);
-    line-height: 1;
-  }
+/* ── IMAGE PAIR ── */
+.image-pair{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:0.75rem;margin-top:0.75rem;
+}
+.image-pair figure img{width:100%;border-radius:var(--radius);border:1px solid rgba(109,184,122,0.15)}
+.image-pair figcaption{font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(168,213,181,0.45);margin-top:0.3rem;text-align:center}
 
-  .stat-label { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--clay); margin-top: 0.3rem; }
+/* ── LOADER ── */
+.loader{display:none;align-items:center;gap:0.75rem;font-size:0.72rem;color:rgba(168,213,181,0.6);margin:1rem 0}
+.loader.active{display:flex}
+.spinner{width:14px;height:14px;border:2px solid rgba(109,184,122,0.2);border-top-color:var(--shoot);border-radius:50%;animation:spin 0.75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-  /* ── HEALTH BAR ── */
-  .health-bar-wrap { margin-top: 1rem; }
-  .health-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
-  .health-label { font-size: 0.68rem; width: 110px; flex-shrink: 0; color: var(--paper); opacity: 0.75; }
-  .health-bar-bg { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
-  .health-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
-  .health-val { font-size: 0.72rem; width: 28px; text-align: right; color: var(--clay); }
-  .bar-healthy { background: var(--shoot); }
-  .bar-care    { background: var(--straw); }
-  .bar-replace { background: #c0614a; }
+/* ── ERROR ── */
+.error-msg{
+  background:rgba(196,96,74,0.1);
+  border:1px solid rgba(196,96,74,0.28);
+  border-radius:var(--radius);
+  padding:0.75rem 1rem;
+  font-size:0.76rem;color:#e8907a;
+  display:none;margin-top:1rem;
+}
 
-  /* ── OBSERVATIONS ── */
-  .obs-list { list-style: none; margin-top: 0.75rem; }
-  .obs-list li {
-    font-size: 0.78rem;
-    line-height: 1.6;
-    color: rgba(245,240,232,0.8);
-    padding: 0.4rem 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    display: flex;
-    gap: 0.6rem;
-  }
-  .obs-list li::before { content: '›'; color: var(--straw); flex-shrink: 0; }
+.hidden{display:none!important}
 
-  /* ── OVERLAY IMAGES ── */
-  .image-pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-  }
-  .image-pair img { width: 100%; border-radius: var(--radius); border: 1px solid rgba(212,168,90,0.15); }
-  .image-pair figcaption { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--clay); margin-top: 0.3rem; text-align: center; }
-
-  /* ── LOADER ── */
-  .loader {
-    display: none;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.75rem;
-    color: var(--clay);
-    margin: 1rem 0;
-  }
-  .loader.active { display: flex; }
-  .spinner {
-    width: 16px; height: 16px;
-    border: 2px solid rgba(212,168,90,0.2);
-    border-top-color: var(--straw);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── ERROR / STATUS ── */
-  .error-msg {
-    background: rgba(192,97,74,0.12);
-    border: 1px solid rgba(192,97,74,0.3);
-    border-radius: var(--radius);
-    padding: 0.75rem 1rem;
-    font-size: 0.78rem;
-    color: #e8907a;
-    display: none;
-    margin-top: 1rem;
-  }
-
-  .success-badge {
-    display: inline-block;
-    background: rgba(74,124,89,0.2);
-    border: 1px solid rgba(122,184,122,0.3);
-    color: var(--shoot);
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.2rem 0.6rem;
-    border-radius: 2px;
-    margin-left: 0.75rem;
-    vertical-align: middle;
-  }
-
-  /* ── HIDDEN ── */
-  .hidden { display: none !important; }
-
-  /* ── FOOTER ── */
-  footer {
-    text-align: center;
-    padding: 2rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(139,94,60,0.5);
-    border-top: 1px solid rgba(212,168,90,0.08);
-    margin-top: 2rem;
-  }
+/* ── FOOTER ── */
+footer{
+  text-align:center;padding:2rem;
+  font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:rgba(109,184,122,0.25);
+  border-top:1px solid rgba(109,184,122,0.07);
+  margin-top:2rem;
+}
 </style>
 </head>
 <body>
 
+<!-- SVG BACKGROUND SCENE -->
+<svg class="bg-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Sky gradient -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1f12"/>
+      <stop offset="100%" stop-color="#1a4a2e"/>
+    </linearGradient>
+    <linearGradient id="hillg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2d5a3d"/>
+      <stop offset="100%" stop-color="#1a3a2a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#sky)"/>
+
+  <!-- Stars / dots -->
+  <circle cx="120" cy="80" r="1.2" fill="#a8d5b5" opacity="0.5"/>
+  <circle cx="340" cy="45" r="0.9" fill="#a8d5b5" opacity="0.4"/>
+  <circle cx="580" cy="90" r="1.1" fill="#a8d5b5" opacity="0.35"/>
+  <circle cx="820" cy="35" r="0.8" fill="#a8d5b5" opacity="0.45"/>
+  <circle cx="1050" cy="70" r="1.3" fill="#a8d5b5" opacity="0.3"/>
+  <circle cx="1280" cy="55" r="1" fill="#a8d5b5" opacity="0.4"/>
+  <circle cx="200" cy="130" r="0.7" fill="#a8d5b5" opacity="0.3"/>
+  <circle cx="700" cy="120" r="0.9" fill="#a8d5b5" opacity="0.35"/>
+  <circle cx="1100" cy="100" r="1.1" fill="#a8d5b5" opacity="0.4"/>
+  <circle cx="460" cy="160" r="0.8" fill="#a8d5b5" opacity="0.25"/>
+
+  <!-- Moon -->
+  <circle cx="1300" cy="100" r="28" fill="#e8f5ec" opacity="0.12"/>
+  <circle cx="1312" cy="92" r="24" fill="#0a1f12" opacity="0.9"/>
+
+  <!-- Clouds (muted) -->
+  <ellipse cx="200" cy="160" rx="90" ry="28" fill="#2d5a3d" opacity="0.25"/>
+  <ellipse cx="160" cy="155" rx="55" ry="22" fill="#2d5a3d" opacity="0.2"/>
+  <ellipse cx="240" cy="158" rx="60" ry="20" fill="#2d5a3d" opacity="0.2"/>
+
+  <ellipse cx="900" cy="130" rx="110" ry="32" fill="#2d5a3d" opacity="0.2"/>
+  <ellipse cx="850" cy="125" rx="65" ry="25" fill="#2d5a3d" opacity="0.18"/>
+  <ellipse cx="950" cy="128" rx="70" ry="22" fill="#2d5a3d" opacity="0.18"/>
+
+  <ellipse cx="1200" cy="180" rx="80" ry="25" fill="#2d5a3d" opacity="0.15"/>
+
+  <!-- Rolling hills background -->
+  <path d="M0 600 Q180 480 360 540 Q540 600 720 520 Q900 440 1080 510 Q1260 580 1440 500 L1440 900 L0 900 Z" fill="#1a3a2a" opacity="0.7"/>
+  <path d="M0 650 Q200 560 400 610 Q600 660 800 590 Q1000 520 1200 590 Q1350 640 1440 600 L1440 900 L0 900 Z" fill="url(#hillg)" opacity="0.8"/>
+
+  <!-- Trees — left cluster -->
+  <!-- Tree 1 -->
+  <polygon points="80,560 110,450 140,560" fill="#2d5a3d" opacity="0.9"/>
+  <polygon points="70,530 110,400 150,530" fill="#3a7050" opacity="0.8"/>
+  <polygon points="60,510 110,360 160,510" fill="#4a8c5c" opacity="0.7"/>
+  <rect x="104" y="558" width="12" height="40" fill="#3d2810" opacity="0.8"/>
+
+  <!-- Tree 2 -->
+  <polygon points="160,580 185,490 210,580" fill="#2d5a3d" opacity="0.85"/>
+  <polygon points="153,555 185,455 217,555" fill="#3a7050" opacity="0.75"/>
+  <polygon points="146,535 185,420 224,535" fill="#4a8c5c" opacity="0.65"/>
+  <rect x="180" y="578" width="10" height="35" fill="#3d2810" opacity="0.8"/>
+
+  <!-- Tree 3 (tall) -->
+  <polygon points="30,600 65,460 100,600" fill="#2d5a3d" opacity="0.9"/>
+  <polygon points="20,570 65,420 110,570" fill="#3a7050" opacity="0.75"/>
+  <polygon points="10,545 65,385 120,545" fill="#4a8c5c" opacity="0.6"/>
+  <rect x="59" y="596" width="11" height="45" fill="#3d2810" opacity="0.8"/>
+
+  <!-- Trees — right cluster -->
+  <polygon points="1290,570 1320,460 1350,570" fill="#2d5a3d" opacity="0.9"/>
+  <polygon points="1280,540 1320,415 1360,540" fill="#3a7050" opacity="0.78"/>
+  <polygon points="1272,518 1320,378 1368,518" fill="#4a8c5c" opacity="0.65"/>
+  <rect x="1314" y="568" width="11" height="42" fill="#3d2810" opacity="0.8"/>
+
+  <polygon points="1350,590 1380,495 1410,590" fill="#2d5a3d" opacity="0.88"/>
+  <polygon points="1342,562 1380,455 1418,562" fill="#3a7050" opacity="0.74"/>
+  <polygon points="1334,540 1380,420 1426,540" fill="#4a8c5c" opacity="0.62"/>
+  <rect x="1374" y="588" width="12" height="38" fill="#3d2810" opacity="0.8"/>
+
+  <polygon points="1230,600 1258,510 1286,600" fill="#2d5a3d" opacity="0.82"/>
+  <polygon points="1224,575 1258,475 1292,575" fill="#3a7050" opacity="0.7"/>
+  <polygon points="1218,553 1258,443 1298,553" fill="#4a8c5c" opacity="0.58"/>
+  <rect x="1252" y="598" width="10" height="36" fill="#3d2810" opacity="0.8"/>
+
+  <!-- Middle distance trees (smaller) -->
+  <polygon points="500,660 520,600 540,660" fill="#2d5a3d" opacity="0.5"/>
+  <polygon points="495,645 520,578 545,645" fill="#3a7050" opacity="0.4"/>
+  <rect x="515" y="658" width="9" height="30" fill="#3d2810" opacity="0.5"/>
+
+  <polygon points="620,650 638,595 656,650" fill="#2d5a3d" opacity="0.45"/>
+  <polygon points="615,636 638,572 661,636" fill="#3a7050" opacity="0.36"/>
+  <rect x="633" y="648" width="8" height="28" fill="#3d2810" opacity="0.45"/>
+
+  <polygon points="760,665 778,608 796,665" fill="#2d5a3d" opacity="0.4"/>
+  <polygon points="755,650 778,585 801,650" fill="#3a7050" opacity="0.32"/>
+  <rect x="773" y="662" width="8" height="26" fill="#3d2810" opacity="0.4"/>
+
+  <!-- Ground -->
+  <path d="M0 820 Q360 790 720 810 Q1080 830 1440 800 L1440 900 L0 900 Z" fill="#1a3a2a" opacity="0.9"/>
+  <path d="M0 860 Q360 845 720 855 Q1080 865 1440 850 L1440 900 L0 900 Z" fill="#142d1e" opacity="1"/>
+</svg>
+
+<div class="bg-overlay"></div>
+
+<div class="content">
 <header>
+  <div class="logo-mark">🌿</div>
   <h1>Farm Intel</h1>
-  <span>Powered by WeatherAI</span>
+  <span>WeatherAI API</span>
 </header>
 
 <nav class="tabs">
-  <button class="tab active" onclick="switchTab('weather', this)">Weather Forecast</button>
-  <button class="tab" onclick="switchTab('trees', this)">Tree Analysis</button>
+  <button class="tab active" onclick="switchTab('weather',this)">Weather Forecast</button>
+  <button class="tab" onclick="switchTab('trees',this)">Tree Analysis</button>
 </nav>
 
 <main>
 
-  <!-- ══════════════ WEATHER PANEL ══════════════ -->
+  <!-- ══ WEATHER ══ -->
   <div id="panel-weather" class="panel active">
-
-    <div class="card" style="margin-top:1.5rem;">
-      <div class="card-label">Location</div>
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-label">📍 Location</div>
       <div class="location-row">
         <div class="field">
           <label>Latitude</label>
@@ -469,140 +562,98 @@
             <option value="imperial">°F — Imperial</option>
           </select>
         </div>
-        <button class="btn btn-ghost" onclick="useMyLocation()" title="Use GPS">⊕ My Location</button>
+        <button class="btn btn-ghost" onclick="useMyLocation()">⊕ My Location</button>
         <button class="btn btn-primary" onclick="fetchWeather()" id="weather-btn">Run Forecast</button>
       </div>
     </div>
 
-    <div class="loader" id="weather-loader"><div class="spinner"></div> Fetching forecast data…</div>
+    <div class="loader" id="weather-loader"><div class="spinner"></div>Fetching forecast…</div>
     <div class="error-msg" id="weather-error"></div>
 
     <div id="weather-results" class="hidden">
-      <div class="weather-grid">
-        <div class="weather-current">
-          <div style="font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--clay);margin-bottom:0.75rem;">
-            Current Conditions <span id="loc-name"></span>
-          </div>
+      <div class="weather-top">
+        <div class="current-card">
+          <div style="font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(168,213,181,0.5);margin-bottom:0.75rem">Current Conditions</div>
           <div class="temp-big" id="cur-temp">--</div>
           <div class="weather-desc" id="cur-desc">--</div>
           <div class="weather-meta">
-            <div class="meta-item">
-              <span class="meta-val" id="cur-humidity">--</span>
-              <span class="meta-lbl">Humidity</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-val" id="cur-wind">--</span>
-              <span class="meta-lbl">Wind</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-val" id="cur-uv">--</span>
-              <span class="meta-lbl">UV Index</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-val" id="cur-rain">--</span>
-              <span class="meta-lbl">Rain Chance</span>
-            </div>
+            <div class="meta-item"><span class="meta-val" id="cur-humidity">--</span><span class="meta-lbl">Humidity</span></div>
+            <div class="meta-item"><span class="meta-val" id="cur-wind">--</span><span class="meta-lbl">Wind</span></div>
+            <div class="meta-item"><span class="meta-val" id="cur-uv">--</span><span class="meta-lbl">UV Index</span></div>
+            <div class="meta-item"><span class="meta-val" id="cur-rain">--</span><span class="meta-lbl">Rain Chance</span></div>
           </div>
         </div>
-
         <div>
-          <div class="card-label">AI Summary <span class="success-badge">Gemini</span></div>
-          <div class="ai-summary" id="ai-summary">—</div>
+          <div class="card-label">AI Summary <span class="gemini-badge">Gemini</span></div>
+          <div class="ai-box" id="ai-summary">—</div>
         </div>
       </div>
-
-      <div style="margin-top:1.5rem;">
-        <div class="card-label">Forecast</div>
+      <div style="margin-top:1.5rem">
+        <div class="card-label">📅 Forecast</div>
         <div class="forecast-strip" id="forecast-strip"></div>
       </div>
     </div>
-
   </div>
 
-  <!-- ══════════════ TREES PANEL ══════════════ -->
+  <!-- ══ TREES ══ -->
   <div id="panel-trees" class="panel">
-
-    <div class="card" style="margin-top:1.5rem;">
-      <div class="card-label">Farm Image Upload</div>
-
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-label">🛩 Farm Image</div>
       <div class="upload-zone" id="upload-zone">
         <input type="file" id="farm-image" accept="image/jpeg,image/png,image/webp" onchange="onFileSelect(event)"/>
         <div id="upload-prompt">
-          <div class="upload-icon">🛩</div>
+          <div class="upload-icon">🌳</div>
           <div class="upload-text">Drop a drone, aerial, or satellite image</div>
           <div class="upload-hint">JPEG · PNG · WEBP · max 20 MB</div>
         </div>
-        <img id="preview-img" class="preview-img" alt="Preview"/>
+        <img id="preview-img" alt="Preview"/>
       </div>
 
-      <div class="field-row" style="margin-top:1rem;">
-        <div class="field">
-          <label>Farmer / Plot ID</label>
-          <input type="text" id="t-farmerId" placeholder="F-001"/>
-        </div>
-        <div class="field">
-          <label>County</label>
-          <input type="text" id="t-county" placeholder="Bomet"/>
-        </div>
-        <div class="field">
-          <label>Land (acres)</label>
-          <input type="number" id="t-acres" placeholder="2.5" step="0.1"/>
-        </div>
+      <div class="field-row" style="margin-top:1rem">
+        <div class="field"><label>Farmer / Plot ID</label><input type="text" id="t-farmerId" placeholder="F-001"/></div>
+        <div class="field"><label>County</label><input type="text" id="t-county" placeholder="Bomet"/></div>
+        <div class="field"><label>Land (acres)</label><input type="number" id="t-acres" placeholder="2.5" step="0.1"/></div>
       </div>
       <div class="field-row">
-        <div class="field" style="grid-column: 1/-1;">
-          <label>Notes for AI</label>
-          <input type="text" id="t-notes" placeholder="e.g. Tea plantation, recently pruned"/>
-        </div>
+        <div class="field" style="grid-column:1/-1"><label>Notes for AI</label><input type="text" id="t-notes" placeholder="e.g. Tea plantation, recently pruned"/></div>
       </div>
-
-      <div style="margin-top:0.75rem;">
+      <div style="margin-top:0.75rem;display:flex;gap:0.5rem">
         <button class="btn btn-primary" onclick="analyzeTree()" id="tree-btn" disabled>Analyze Farm</button>
-        <button class="btn btn-ghost" onclick="clearTree()" style="margin-left:0.5rem;">Clear</button>
+        <button class="btn btn-ghost" onclick="clearTree()">Clear</button>
       </div>
     </div>
 
-    <div class="loader" id="tree-loader"><div class="spinner"></div> Running computer vision + Gemini analysis…</div>
+    <div class="loader" id="tree-loader"><div class="spinner"></div>Running CV + Gemini analysis…</div>
     <div class="error-msg" id="tree-error"></div>
 
     <div id="tree-results" class="hidden">
-
-      <div class="tree-results-grid">
+      <div class="tree-top">
         <div class="stat-block">
           <div class="stat-number" id="tr-count">--</div>
-          <div class="stat-label">Total Trees Detected</div>
-          <div style="margin-top:1rem;font-size:0.75rem;color:var(--clay);">
-            Density: <span id="tr-density" style="color:var(--paper);">--</span> per acre
-            &nbsp;·&nbsp; Canopy: <span id="tr-canopy" style="color:var(--paper);">--</span>%
-          </div>
-          <div style="margin-top:0.5rem;font-size:0.72rem;color:var(--clay);">
-            Confidence: <span id="tr-confidence" style="color:var(--paper);">--</span>
-            &nbsp;·&nbsp; Species: <span id="tr-species" style="color:var(--shoot);">--</span>
+          <div class="stat-label">Trees Detected</div>
+          <div class="stat-sub">
+            Density: <span id="tr-density" style="color:var(--cloud)">--</span> per acre<br>
+            Canopy: <span id="tr-canopy" style="color:var(--cloud)">--</span>%<br>
+            Confidence: <span id="tr-confidence" style="color:var(--cloud)">--</span><br>
+            Species: <span id="tr-species" style="color:var(--shoot)">--</span>
           </div>
         </div>
-
         <div class="stat-block">
-          <div class="card-label">Canopy Health</div>
-          <div class="health-bar-wrap" id="health-bars"></div>
+          <div class="card-label" style="margin-bottom:1rem">Canopy Health</div>
+          <div id="health-bars"></div>
         </div>
       </div>
 
       <div class="card" id="overlay-card">
         <div class="card-label">Image Analysis</div>
         <div class="image-pair">
-          <figure>
-            <img id="tr-original" src="" alt="Original"/>
-            <figcaption>Original</figcaption>
-          </figure>
-          <figure>
-            <img id="tr-overlay" src="" alt="Annotated"/>
-            <figcaption>Annotated Overlay</figcaption>
-          </figure>
+          <figure><img id="tr-original" src="" alt="Original"/><figcaption>Original</figcaption></figure>
+          <figure><img id="tr-overlay" src="" alt="Annotated"/><figcaption>Annotated Overlay</figcaption></figure>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-label">Observations <span class="success-badge">Gemini AI</span></div>
+        <div class="card-label">Observations <span class="gemini-badge">Gemini AI</span></div>
         <ul class="obs-list" id="tr-observations"></ul>
       </div>
 
@@ -610,272 +661,187 @@
         <div class="card-label">Recommendations</div>
         <ul class="obs-list" id="tr-recommendations"></ul>
       </div>
-
     </div>
   </div>
 
 </main>
-
-<footer>Farm Intel · WeatherAI Integration</footer>
+<footer>Farm Intel · WeatherAI Integration · Kenya</footer>
+</div>
 
 <script>
-  // ── TAB SWITCHING ──
-  function switchTab(name, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('panel-' + name).classList.add('active');
-    btn.classList.add('active');
-  }
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+}
 
-  // ── GEOLOCATION ──
-  function useMyLocation() {
-    if (!navigator.geolocation) return alert('Geolocation not supported.');
-    navigator.geolocation.getCurrentPosition(pos => {
-      document.getElementById('lat').value = pos.coords.latitude.toFixed(4);
-      document.getElementById('lon').value = pos.coords.longitude.toFixed(4);
-    }, () => alert('Could not get location.'));
-  }
+function useMyLocation(){
+  if(!navigator.geolocation)return alert('Geolocation not supported.');
+  navigator.geolocation.getCurrentPosition(p=>{
+    document.getElementById('lat').value=p.coords.latitude.toFixed(4);
+    document.getElementById('lon').value=p.coords.longitude.toFixed(4);
+  },()=>alert('Could not get location.'));
+}
 
-  // ── WEATHER CODES → EMOJI ──
-  function weatherEmoji(code) {
-    if (code <= 3) return '☀️';
-    if (code <= 48) return '🌫️';
-    if (code <= 67) return '🌧️';
-    if (code <= 77) return '🌨️';
-    if (code <= 82) return '🌦️';
-    return '⛈️';
-  }
+function weatherEmoji(code){
+  if(code<=3)return'☀️';if(code<=48)return'🌫️';if(code<=67)return'🌧️';
+  if(code<=77)return'🌨️';if(code<=82)return'🌦️';return'⛈️';
+}
 
-  function dayName(dateStr) {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('en', { weekday: 'short' });
-  }
+function dayName(d){return new Date(d).toLocaleDateString('en',{weekday:'short'})}
 
-  // ── FETCH WEATHER ──
-  async function fetchWeather() {
-    const lat  = document.getElementById('lat').value;
-    const lon  = document.getElementById('lon').value;
-    const days = document.getElementById('days').value;
-    const units = document.getElementById('units').value;
+function weatherCodeDesc(code){
+  const m={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Hail storm'};
+  return m[code]||`Code ${code}`;
+}
 
-    if (!lat || !lon) return showError('weather-error', 'Please enter lat/lon.');
+async function fetchWeather(){
+  const lat=document.getElementById('lat').value;
+  const lon=document.getElementById('lon').value;
+  const days=document.getElementById('days').value;
+  const units=document.getElementById('units').value;
+  if(!lat||!lon)return showError('weather-error','Please enter lat/lon.');
+  setLoading('weather',true);hideEl('weather-results');hideError('weather-error');
+  try{
+    const r=await fetch(`/api/weather?lat=${lat}&lon=${lon}&days=${days}&units=${units}`);
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.detail||'API error');
+    renderWeather(data,units);
+  }catch(e){showError('weather-error',e.message);}
+  finally{setLoading('weather',false);}
+}
 
-    setLoading('weather', true);
-    hideEl('weather-results');
-    hideError('weather-error');
-
-    try {
-      const r = await fetch(`/api/weather?lat=${lat}&lon=${lon}&days=${days}&units=${units}`);
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || 'API error');
-      renderWeather(data, units);
-    } catch(e) {
-      showError('weather-error', e.message);
-    } finally {
-      setLoading('weather', false);
-    }
-  }
-
-  function renderWeather(data, units) {
-    const u = units === 'metric' ? '°C' : '°F';
-    const ws = units === 'metric' ? 'km/h' : 'mph';
-
-    // current
-    const cur = data.current || data.current_weather || {};
-    const today = data.daily || {};
-
-    // Try different response shapes
-    const temp = cur.temperature_2m ?? cur.temperature ?? '--';
-    const desc = cur.weathercode !== undefined
-      ? weatherCodeDesc(cur.weathercode)
-      : (cur.weather_description || cur.condition || '');
-    const code = cur.weathercode ?? cur.weather_code ?? 0;
-    const humidity = cur.relative_humidity_2m ?? cur.humidity ?? '--';
-    const wind = cur.wind_speed_10m ?? cur.windspeed ?? cur.wind_speed ?? '--';
-    const uv = (today.uv_index_max && today.uv_index_max[0]) ?? cur.uv_index ?? '--';
-    const rain = (today.precipitation_probability_max && today.precipitation_probability_max[0]) ?? '--';
-
-    document.getElementById('cur-temp').textContent = temp !== '--' ? `${Math.round(temp)}${u}` : '--';
-    document.getElementById('cur-desc').textContent = desc || weatherEmoji(code);
-    document.getElementById('cur-humidity').textContent = humidity !== '--' ? `${humidity}%` : '--';
-    document.getElementById('cur-wind').textContent = wind !== '--' ? `${Math.round(wind)} ${ws}` : '--';
-    document.getElementById('cur-uv').textContent = uv;
-    document.getElementById('cur-rain').textContent = rain !== '--' ? `${rain}%` : '--';
-
-    // AI summary
-    const summary = data.ai_summary || data.summary || data.gemini_summary || data.ai?.summary || '';
-    document.getElementById('ai-summary').textContent = summary || 'No AI summary available.';
-
-    // Forecast strip
-    const strip = document.getElementById('forecast-strip');
-    strip.innerHTML = '';
-    const dates = today.time || [];
-    const hiArr = today.temperature_2m_max || today.temperature_max || [];
-    const loArr = today.temperature_2m_min || today.temperature_min || [];
-    const codes = today.weathercode || today.weather_code || [];
-
-    dates.forEach((d, i) => {
-      const div = document.createElement('div');
-      div.className = 'forecast-day';
-      div.innerHTML = `
-        <div class="fc-day-name">${dayName(d)}</div>
-        <div class="fc-icon">${weatherEmoji(codes[i] || 0)}</div>
-        <div class="fc-hi">${hiArr[i] !== undefined ? Math.round(hiArr[i]) + u : '--'}</div>
-        <div class="fc-lo">${loArr[i] !== undefined ? Math.round(loArr[i]) + u : '--'}</div>
-      `;
-      strip.appendChild(div);
-    });
-
-    showEl('weather-results');
-  }
-
-  function weatherCodeDesc(code) {
-    const map = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Hail storm'};
-    return map[code] || `Code ${code}`;
-  }
-
-  // ── TREE ANALYSIS ──
-  let selectedFile = null;
-
-  function onFileSelect(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = document.getElementById('preview-img');
-      img.src = ev.target.result;
-      img.style.display = 'block';
-      document.getElementById('upload-prompt').style.display = 'none';
-    };
-    reader.readAsDataURL(file);
-    document.getElementById('tree-btn').disabled = false;
-  }
-
-  function clearTree() {
-    selectedFile = null;
-    document.getElementById('farm-image').value = '';
-    document.getElementById('preview-img').style.display = 'none';
-    document.getElementById('preview-img').src = '';
-    document.getElementById('upload-prompt').style.display = 'block';
-    document.getElementById('tree-btn').disabled = true;
-    hideEl('tree-results');
-    hideError('tree-error');
-  }
-
-  async function analyzeTree() {
-    if (!selectedFile) return;
-
-    setLoading('tree', true);
-    hideEl('tree-results');
-    hideError('tree-error');
-
-    const fd = new FormData();
-    fd.append('image', selectedFile);
-    const farmerId = document.getElementById('t-farmerId').value;
-    const county   = document.getElementById('t-county').value;
-    const acres    = document.getElementById('t-acres').value;
-    const notes    = document.getElementById('t-notes').value;
-    if (farmerId) fd.append('farmerId', farmerId);
-    if (county)   fd.append('county', county);
-    if (acres)    fd.append('landAcres', acres);
-    if (notes)    fd.append('notes', notes);
-
-    try {
-      const r = await fetch('/api/trees/analyze', { method: 'POST', body: fd });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || 'Analysis failed');
-      renderTree(data);
-    } catch(e) {
-      showError('tree-error', e.message);
-    } finally {
-      setLoading('tree', false);
-    }
-  }
-
-  function renderTree(d) {
-    document.getElementById('tr-count').textContent = d.total_tree_count ?? '--';
-    document.getElementById('tr-density').textContent = d.tree_density_per_acre != null ? d.tree_density_per_acre.toFixed(1) : '--';
-    document.getElementById('tr-canopy').textContent = d.canopy_coverage_pct != null ? d.canopy_coverage_pct.toFixed(1) : '--';
-    document.getElementById('tr-confidence').textContent = d.confidence_score != null ? `${Math.round(d.confidence_score * 100)}%` : '--';
-    document.getElementById('tr-species').textContent = d.tree_species_guess || '--';
-
-    // Health bars
-    const health = d.tree_health || {};
-    const total = (health.healthy || 0) + (health.needs_care || 0) + (health.needs_replacement || 0) || 1;
-    document.getElementById('health-bars').innerHTML = `
-      ${healthRow('Healthy', health.healthy || 0, total, 'bar-healthy')}
-      ${healthRow('Needs care', health.needs_care || 0, total, 'bar-care')}
-      ${healthRow('Replacement', health.needs_replacement || 0, total, 'bar-replace')}
-    `;
-
-    // Images
-    if (d.original_image_url || d.overlay_image_url) {
-      document.getElementById('tr-original').src = d.original_image_url || '';
-      document.getElementById('tr-overlay').src = d.overlay_image_url || '';
-      showEl('overlay-card');
-    } else {
-      hideEl('overlay-card');
-    }
-
-    // Observations & recommendations
-    listItems('tr-observations', d.observations || []);
-    listItems('tr-recommendations', d.recommendations || []);
-
-    showEl('tree-results');
-  }
-
-  function healthRow(label, val, total, cls) {
-    const pct = Math.round((val / total) * 100);
-    return `<div class="health-row">
-      <span class="health-label">${label}</span>
-      <div class="health-bar-bg"><div class="health-bar-fill ${cls}" style="width:${pct}%"></div></div>
-      <span class="health-val">${val}</span>
-    </div>`;
-  }
-
-  function listItems(id, items) {
-    const ul = document.getElementById(id);
-    ul.innerHTML = items.length
-      ? items.map(i => `<li>${i}</li>`).join('')
-      : '<li style="color:var(--clay)">None reported.</li>';
-  }
-
-  // ── HELPERS ──
-  function setLoading(key, on) {
-    document.getElementById(`${key}-loader`).classList.toggle('active', on);
-    const btn = document.getElementById(`${key}-btn`);
-    if (btn) btn.disabled = on;
-  }
-
-  function showEl(id)  { document.getElementById(id).classList.remove('hidden'); }
-  function hideEl(id)  { document.getElementById(id).classList.add('hidden'); }
-
-  function showError(id, msg) {
-    const el = document.getElementById(id);
-    el.textContent = `Error: ${msg}`;
-    el.style.display = 'block';
-  }
-
-  function hideError(id) {
-    document.getElementById(id).style.display = 'none';
-  }
-
-  // Drag-and-drop
-  const zone = document.getElementById('upload-zone');
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-  zone.addEventListener('drop', e => {
-    e.preventDefault();
-    zone.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      document.getElementById('farm-image').files = dt.files;
-      onFileSelect({ target: { files: [file] } });
-    }
+function renderWeather(data,units){
+  const u=units==='metric'?'°C':'°F';
+  const ws=units==='metric'?'km/h':'mph';
+  const cur=data.current||data.current_weather||{};
+  const today=data.daily||{};
+  const temp=cur.temperature_2m??cur.temperature??'--';
+  const code=cur.weathercode??cur.weather_code??0;
+  const humidity=cur.relative_humidity_2m??cur.humidity??'--';
+  const wind=cur.wind_speed_10m??cur.windspeed??cur.wind_speed??'--';
+  const uv=(today.uv_index_max&&today.uv_index_max[0])??cur.uv_index??'--';
+  const rain=(today.precipitation_probability_max&&today.precipitation_probability_max[0])??'--';
+  document.getElementById('cur-temp').textContent=temp!=='--'?`${Math.round(temp)}${u}`:'--';
+  document.getElementById('cur-desc').textContent=weatherCodeDesc(code);
+  document.getElementById('cur-humidity').textContent=humidity!=='--'?`${humidity}%`:'--';
+  document.getElementById('cur-wind').textContent=wind!=='--'?`${Math.round(wind)} ${ws}`:'--';
+  document.getElementById('cur-uv').textContent=uv;
+  document.getElementById('cur-rain').textContent=rain!=='--'?`${rain}%`:'--';
+  const summary=data.ai_summary||data.summary||data.gemini_summary||(data.ai&&data.ai.summary)||'';
+  document.getElementById('ai-summary').textContent=summary||'No AI summary available.';
+  const strip=document.getElementById('forecast-strip');
+  strip.innerHTML='';
+  const dates=today.time||[];
+  const hiArr=today.temperature_2m_max||today.temperature_max||[];
+  const loArr=today.temperature_2m_min||today.temperature_min||[];
+  const codes=today.weathercode||today.weather_code||[];
+  dates.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='forecast-day';
+    div.innerHTML=`<div class="fc-day">${dayName(d)}</div><div class="fc-icon">${weatherEmoji(codes[i]||0)}</div><div class="fc-hi">${hiArr[i]!==undefined?Math.round(hiArr[i])+u:'--'}</div><div class="fc-lo">${loArr[i]!==undefined?Math.round(loArr[i])+u:'--'}</div>`;
+    strip.appendChild(div);
   });
+  showEl('weather-results');
+}
+
+let selectedFile=null;
+
+function onFileSelect(e){
+  const file=e.target.files[0];if(!file)return;
+  selectedFile=file;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=document.getElementById('preview-img');
+    img.src=ev.target.result;img.style.display='block';
+    document.getElementById('upload-prompt').style.display='none';
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('tree-btn').disabled=false;
+}
+
+function clearTree(){
+  selectedFile=null;
+  document.getElementById('farm-image').value='';
+  document.getElementById('preview-img').style.display='none';
+  document.getElementById('preview-img').src='';
+  document.getElementById('upload-prompt').style.display='block';
+  document.getElementById('tree-btn').disabled=true;
+  hideEl('tree-results');hideError('tree-error');
+}
+
+async function analyzeTree(){
+  if(!selectedFile)return;
+  setLoading('tree',true);hideEl('tree-results');hideError('tree-error');
+  const fd=new FormData();
+  fd.append('image',selectedFile);
+  const farmerId=document.getElementById('t-farmerId').value;
+  const county=document.getElementById('t-county').value;
+  const acres=document.getElementById('t-acres').value;
+  const notes=document.getElementById('t-notes').value;
+  if(farmerId)fd.append('farmerId',farmerId);
+  if(county)fd.append('county',county);
+  if(acres)fd.append('landAcres',acres);
+  if(notes)fd.append('notes',notes);
+  try{
+    const r=await fetch('/api/trees/analyze',{method:'POST',body:fd});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.detail||'Analysis failed');
+    renderTree(data);
+  }catch(e){showError('tree-error',e.message);}
+  finally{setLoading('tree',false);}
+}
+
+function renderTree(d){
+  document.getElementById('tr-count').textContent=d.total_tree_count??'--';
+  document.getElementById('tr-density').textContent=d.tree_density_per_acre!=null?d.tree_density_per_acre.toFixed(1):'--';
+  document.getElementById('tr-canopy').textContent=d.canopy_coverage_pct!=null?d.canopy_coverage_pct.toFixed(1):'--';
+  document.getElementById('tr-confidence').textContent=d.confidence_score!=null?`${Math.round(d.confidence_score*100)}%`:'--';
+  document.getElementById('tr-species').textContent=d.tree_species_guess||'--';
+  const h=d.tree_health||{};
+  const total=(h.healthy||0)+(h.needs_care||0)+(h.needs_replacement||0)||1;
+  document.getElementById('health-bars').innerHTML=
+    hRow('Healthy',h.healthy||0,total,'bar-h')+
+    hRow('Needs care',h.needs_care||0,total,'bar-c')+
+    hRow('Replacement',h.needs_replacement||0,total,'bar-r');
+  if(d.original_image_url||d.overlay_image_url){
+    document.getElementById('tr-original').src=d.original_image_url||'';
+    document.getElementById('tr-overlay').src=d.overlay_image_url||'';
+    showEl('overlay-card');
+  }else{hideEl('overlay-card');}
+  listItems('tr-observations',d.observations||[]);
+  listItems('tr-recommendations',d.recommendations||[]);
+  showEl('tree-results');
+}
+
+function hRow(label,val,total,cls){
+  const pct=Math.round((val/total)*100);
+  return`<div class="health-row"><span class="health-lbl">${label}</span><div class="health-bg"><div class="health-fill ${cls}" style="width:${pct}%"></div></div><span class="health-count">${val}</span></div>`;
+}
+
+function listItems(id,items){
+  document.getElementById(id).innerHTML=items.length?items.map(i=>`<li>${i}</li>`).join(''):'<li style="color:rgba(168,213,181,0.4)">Gemini analysis unavailable — CV data above is still valid.</li>';
+}
+
+function setLoading(key,on){
+  document.getElementById(`${key}-loader`).classList.toggle('active',on);
+  const btn=document.getElementById(`${key}-btn`);
+  if(btn)btn.disabled=on;
+}
+function showEl(id){document.getElementById(id).classList.remove('hidden')}
+function hideEl(id){document.getElementById(id).classList.add('hidden')}
+function showError(id,msg){const el=document.getElementById(id);el.textContent=`Error: ${msg}`;el.style.display='block';}
+function hideError(id){document.getElementById(id).style.display='none';}
+
+const zone=document.getElementById('upload-zone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+zone.addEventListener('drop',e=>{
+  e.preventDefault();zone.classList.remove('drag-over');
+  const file=e.dataTransfer.files[0];
+  if(file){const dt=new DataTransfer();dt.items.add(file);document.getElementById('farm-image').files=dt.files;onFileSelect({target:{files:[file]}});}
+});
 </script>
 </body>
 </html>
